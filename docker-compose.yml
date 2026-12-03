@@ -1,0 +1,7 @@
+services:
+  website:
+    image: httpd:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./website:/usr/local/apache2/htdocs
