@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   traefik:
     image: traefik:v2.11
@@ -6,30 +8,25 @@ services:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
-
     ports:
       - "80:80"
       - "8081:8080"
-
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
   website:
     image: httpd:latest
-
     volumes:
       - ./website:/usr/local/apache2/htdocs
-
     labels:
-      - traefik.enable=true
-      - traefik.http.routers.website.rule=Host(`localhost`)
-      - traefik.http.services.website.loadbalancer.server.port=80
+      - "traefik.enable=true"
+      - "traefik.http.routers.website.entrypoints=web"
+      - "traefik.http.routers.website.rule=Host(`laptop.tail6f743b.ts.net`)"
+      - "traefik.http.services.website.loadbalancer.server.port=80"
 
   authelia:
     image: authelia/authelia:latest
-
     volumes:
       - ./Authelia:/config
-
     ports:
       - "9091:9091"
