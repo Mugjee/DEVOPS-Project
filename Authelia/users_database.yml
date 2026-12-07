@@ -1,0 +1,6 @@
+users:
+  jorrit:
+    disabled: false
+    displayname: Jorrit
+    password: "testertje"
+    email: jorrit@example.com

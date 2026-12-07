@@ -1,0 +1,34 @@
+server:
+  address: tcp://0.0.0.0:9091
+
+log:
+  level: info
+
+identity_validation:
+  reset_password:
+    jwt_secret: "supergeheimjwt"
+
+authentication_backend:
+  file:
+    path: /config/users_database.yml
+
+access_control:
+  default_policy: one_factor
+
+session:
+  secret: "supergeheimsessie"
+
+  cookies:
+    - name: authelia_session
+      domain: localhost
+      authelia_url: http://localhost:9091
+
+storage:
+  encryption_key: "supergeheimeencryptiesleutel"
+
+  local:
+    path: /config/db.sqlite3
+
+notifier:
+  filesystem:
+    filename: /config/notification.txt
