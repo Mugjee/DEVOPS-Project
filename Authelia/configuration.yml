@@ -20,8 +20,8 @@ session:
 
   cookies:
     - name: authelia_session
-      domain: localhost
-      authelia_url: http://localhost:9091
+      domain: tail6f743b.ts.net
+      authelia_url: https://laptop.tail6f743b.ts.net
 
 storage:
   encryption_key: "supergeheimeencryptiesleutel"

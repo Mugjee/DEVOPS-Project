@@ -2,5 +2,5 @@ users:
   jorrit:
     disabled: false
     displayname: Jorrit
-    password: "testertje"
+    password: "$argon2id$v=19$m=65536,t=3,p=4$EmX0JpXVLza7Y2ooslBXXw$HuhPNKTXSXUtvzhxL/aAnHgsXZQr9FDFLnpOR/oP17s"
     email: jorrit@example.com
