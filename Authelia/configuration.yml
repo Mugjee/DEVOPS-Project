@@ -17,15 +17,13 @@ access_control:
 
 session:
   secret: "supergeheimsessie"
-
   cookies:
     - name: authelia_session
       domain: tail6f743b.ts.net
       authelia_url: https://laptop.tail6f743b.ts.net
-
+      
 storage:
   encryption_key: "supergeheimeencryptiesleutel"
-
   local:
     path: /config/db.sqlite3
 

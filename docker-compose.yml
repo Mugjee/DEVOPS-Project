@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   traefik:
     image: traefik:v2.11
@@ -22,11 +20,19 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.website.entrypoints=web"
       - "traefik.http.routers.website.rule=Host(`laptop.tail6f743b.ts.net`)"
+      - "traefik.http.routers.website.middlewares=force-https-proto,authelia-auth"
+      - "traefik.http.middlewares.force-https-proto.headers.customrequestheaders.X-Forwarded-Proto=https"
+      - "traefik.http.middlewares.authelia-auth.forwardauth.address=http://authelia:9091/api/verify?rd=https%3A%2F%2Flaptop.tail6f743b.ts.net%2F"
+      - "traefik.http.middlewares.authelia-auth.forwardauth.trustForwardHeader=true"
       - "traefik.http.services.website.loadbalancer.server.port=80"
-
   authelia:
     image: authelia/authelia:latest
     volumes:
       - ./Authelia:/config
     ports:
       - "9091:9091"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.authelia.entrypoints=web"
+      - "traefik.http.routers.authelia.rule=Host(`localhost`) && ClientIP(`127.0.0.1`)"
+      - "traefik.http.services.authelia.loadbalancer.server.port=9091"
