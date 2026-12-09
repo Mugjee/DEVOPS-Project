@@ -20,19 +20,20 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.website.entrypoints=web"
       - "traefik.http.routers.website.rule=Host(`laptop.tail6f743b.ts.net`)"
-      - "traefik.http.routers.website.middlewares=force-https-proto,authelia-auth"
-      - "traefik.http.middlewares.force-https-proto.headers.customrequestheaders.X-Forwarded-Proto=https"
-      - "traefik.http.middlewares.authelia-auth.forwardauth.address=http://authelia:9091/api/verify?rd=https%3A%2F%2Flaptop.tail6f743b.ts.net%2F"
-      - "traefik.http.middlewares.authelia-auth.forwardauth.trustForwardHeader=true"
+      - "traefik.http.routers.website.middlewares=https-proto,authelia"
       - "traefik.http.services.website.loadbalancer.server.port=80"
+
   authelia:
     image: authelia/authelia:latest
     volumes:
       - ./Authelia:/config
-    ports:
-      - "9091:9091"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.authelia.entrypoints=web"
-      - "traefik.http.routers.authelia.rule=Host(`localhost`) && ClientIP(`127.0.0.1`)"
+      - "traefik.http.routers.authelia.rule=Host(`laptop.tail6f743b.ts.net`) && PathPrefix(`/auth`)"
+      - "traefik.http.routers.authelia.middlewares=https-proto"
       - "traefik.http.services.authelia.loadbalancer.server.port=9091"
+      - "traefik.http.middlewares.https-proto.headers.customrequestheaders.X-Forwarded-Proto=https"
+      - "traefik.http.middlewares.authelia.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth"
+      - "traefik.http.middlewares.authelia.forwardauth.trustForwardHeader=true"
+      - "traefik.http.middlewares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Email,Remote-Name"

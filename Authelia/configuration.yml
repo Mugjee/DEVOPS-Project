@@ -1,5 +1,5 @@
 server:
-  address: tcp://0.0.0.0:9091
+  address: 'tcp://0.0.0.0:9091/auth'
 
 log:
   level: info
@@ -19,8 +19,9 @@ session:
   secret: "supergeheimsessie"
   cookies:
     - name: authelia_session
-      domain: tail6f743b.ts.net
-      authelia_url: https://laptop.tail6f743b.ts.net
+      domain: laptop.tail6f743b.ts.net
+      authelia_url: 'https://laptop.tail6f743b.ts.net/auth'
+      default_redirection_url: 'https://laptop.tail6f743b.ts.net/'
       
 storage:
   encryption_key: "supergeheimeencryptiesleutel"
