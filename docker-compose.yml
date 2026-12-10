@@ -31,10 +31,90 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.authelia.entrypoints=web"
-      - "traefik.http.routers.authelia.rule=Host(`laptop.tail6f743b.ts.net`) && PathPrefix(`/auth`)"
+      - "traefik.http.routers.authelia.rule=(Host(`laptop.tail6f743b.ts.net`) || Host(`taken.tail6f743b.ts.net`)) && PathPrefix(`/auth`)"
       - "traefik.http.routers.authelia.middlewares=https-proto"
       - "traefik.http.services.authelia.loadbalancer.server.port=9091"
       - "traefik.http.middlewares.https-proto.headers.customrequestheaders.X-Forwarded-Proto=https"
       - "traefik.http.middlewares.authelia.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth"
       - "traefik.http.middlewares.authelia.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Email,Remote-Name"
+
+
+  ts-taken:
+    image: tailscale/tailscale:v1.106.4
+    hostname: taken
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY_TAKEN}
+      TS_HOSTNAME: taken
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_USERSPACE: "true"
+    volumes:
+      - ts-taken-state:/var/lib/tailscale
+      - ./tailscale/serve.json:/config/serve.json:ro
+    restart: unless-stopped
+
+  vikunja-init:
+    image: alpine:3.25
+    command: chown -R 1000:1000 /files
+    volumes:
+      - vikunja-files:/files
+    restart: "no"
+
+  vikunja:
+    image: vikunja/vikunja:2.8.0
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: https://taken.tail6f743b.ts.net/
+      VIKUNJA_SERVICE_SECRET: ${VIKUNJA_JWT_SECRET}
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "true"
+      VIKUNJA_DATABASE_TYPE: postgres
+      VIKUNJA_DATABASE_HOST: vikunja-db
+      VIKUNJA_DATABASE_USER: vikunja
+      VIKUNJA_DATABASE_PASSWORD: ${VIKUNJA_DB_PASSWORD}
+      VIKUNJA_DATABASE_DATABASE: vikunja
+    volumes:
+      - vikunja-files:/app/vikunja/files
+    networks:
+      - default
+      - vikunja-intern
+    depends_on:
+      vikunja-init:
+        condition: service_completed_successfully
+      vikunja-db:
+        condition: service_healthy
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=devops-project_default"
+      - "traefik.http.routers.vikunja.entrypoints=web"
+      - "traefik.http.routers.vikunja.rule=Host(`taken.tail6f743b.ts.net`)"
+      - "traefik.http.routers.vikunja.middlewares=https-proto,authelia"
+      - "traefik.http.services.vikunja.loadbalancer.server.port=3456"
+
+
+  vikunja-db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: vikunja
+      POSTGRES_PASSWORD: ${VIKUNJA_DB_PASSWORD}
+      POSTGRES_DB: vikunja
+    volumes:
+      - vikunja-db:/var/lib/postgresql/data
+    networks:
+      - vikunja-intern
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vikunja -d vikunja"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  default:
+  vikunja-intern:
+    internal: true
+
+volumes:
+  ts-taken-state:
+  vikunja-files:
+  vikunja-db:
