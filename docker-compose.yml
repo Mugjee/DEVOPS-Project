@@ -25,6 +25,7 @@ services:
 
   authelia:
     image: authelia/authelia:latest
+    env_file: .env
     volumes:
       - ./Authelia:/config
     labels:

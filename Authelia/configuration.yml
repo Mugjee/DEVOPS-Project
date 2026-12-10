@@ -4,9 +4,6 @@ server:
 log:
   level: info
 
-identity_validation:
-  reset_password:
-    jwt_secret: "supergeheimjwt"
 
 authentication_backend:
   file:
@@ -16,7 +13,6 @@ access_control:
   default_policy: one_factor
 
 session:
-  secret: "supergeheimsessie"
   cookies:
     - name: authelia_session
       domain: laptop.tail6f743b.ts.net
@@ -24,7 +20,6 @@ session:
       default_redirection_url: 'https://laptop.tail6f743b.ts.net/'
       
 storage:
-  encryption_key: "supergeheimeencryptiesleutel"
   local:
     path: /config/db.sqlite3
 
