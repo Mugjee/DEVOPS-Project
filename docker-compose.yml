@@ -39,7 +39,6 @@ services:
       - "traefik.http.middlewares.authelia.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Email,Remote-Name"
 
-
   ts-taken:
     image: tailscale/tailscale:v1.106.4
     hostname: taken
@@ -66,7 +65,7 @@ services:
     environment:
       VIKUNJA_SERVICE_PUBLICURL: https://taken.tail6f743b.ts.net/
       VIKUNJA_SERVICE_SECRET: ${VIKUNJA_JWT_SECRET}
-      VIKUNJA_SERVICE_ENABLEREGISTRATION: "true"
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
       VIKUNJA_DATABASE_TYPE: postgres
       VIKUNJA_DATABASE_HOST: vikunja-db
       VIKUNJA_DATABASE_USER: vikunja
@@ -91,7 +90,6 @@ services:
       - "traefik.http.routers.vikunja.middlewares=https-proto,authelia"
       - "traefik.http.services.vikunja.loadbalancer.server.port=3456"
 
-
   vikunja-db:
     image: postgres:17.12-alpine
     environment:
@@ -100,6 +98,7 @@ services:
       POSTGRES_DB: vikunja
     volumes:
       - vikunja-db:/var/lib/postgresql/data
+      - vikunja-dump:/tmp/dumps
     networks:
       - vikunja-intern
     healthcheck:
@@ -107,6 +106,29 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+    labels:
+      - "docker-volume-backup.archive-pre=/bin/sh -c 'pg_dump -U vikunja -d vikunja > /tmp/dumps/vikunja.sql'"
+
+  backup:
+    image: offen/docker-volume-backup:v2.51.0
+    environment:
+      TZ: Europe/Brussels
+      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_PRUNING_PREFIX: "backup-"
+      BACKUP_RETENTION_DAYS: "7"
+      GPG_PASSPHRASE: ${BACKUP_GPG_PASSPHRASE}
+      AWS_ENDPOINT: s3.eu-central-003.backblazeb2.com
+      AWS_S3_BUCKET_NAME: devops-project-backups
+      AWS_ACCESS_KEY_ID: ${B2_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${B2_APPLICATION_KEY}
+    volumes:
+      - vikunja-dump:/backup/vikunja-dump:ro
+      - vikunja-files:/backup/vikunja-files:ro
+      - ./Authelia:/backup/authelia:ro
+      - ./.env:/backup/env/.env:ro
+      - ${LOCAL_BACKUP_DIR}:/archive
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     restart: unless-stopped
 
 networks:
@@ -118,3 +140,4 @@ volumes:
   ts-taken-state:
   vikunja-files:
   vikunja-db:
+  vikunja-dump:
