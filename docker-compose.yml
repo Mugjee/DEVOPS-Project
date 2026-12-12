@@ -11,6 +11,11 @@ services:
       - "127.0.0.1:80:80"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - website-net
+      - authelia-net
+      - vikunja-net
+      - tailscale-net
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.dashboard.entrypoints=web"
@@ -23,20 +28,27 @@ services:
     image: httpd:2.4.71
     volumes:
       - ./website:/usr/local/apache2/htdocs
+    networks:
+      - website-net
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=devops-project_website-net"
       - "traefik.http.routers.website.entrypoints=web"
       - "traefik.http.routers.website.rule=Host(`laptop.tail6f743b.ts.net`)"
       - "traefik.http.routers.website.middlewares=https-proto,authelia"
       - "traefik.http.services.website.loadbalancer.server.port=80"
     restart: unless-stopped
+
   authelia:
     image: authelia/authelia:4.39.28
     env_file: .env
     volumes:
       - ./Authelia:/config
+    networks:
+      - authelia-net
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=devops-project_authelia-net"
       - "traefik.http.routers.authelia.entrypoints=web"
       - "traefik.http.routers.authelia.rule=(Host(`laptop.tail6f743b.ts.net`) || Host(`taken.tail6f743b.ts.net`)) && PathPrefix(`/auth`)"
       - "traefik.http.routers.authelia.middlewares=https-proto"
@@ -46,6 +58,7 @@ services:
       - "traefik.http.middlewares.authelia.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Email,Remote-Name"
     restart: unless-stopped
+
   ts-taken:
     image: tailscale/tailscale:v1.106.4
     hostname: taken
@@ -58,6 +71,8 @@ services:
     volumes:
       - ts-taken-state:/var/lib/tailscale
       - ./tailscale/serve.json:/config/serve.json:ro
+    networks:
+      - tailscale-net
     restart: unless-stopped
 
   vikunja-init:
@@ -81,7 +96,7 @@ services:
     volumes:
       - vikunja-files:/app/vikunja/files
     networks:
-      - default
+      - vikunja-net
       - vikunja-intern
     depends_on:
       vikunja-init:
@@ -91,7 +106,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=devops-project_default"
+      - "traefik.docker.network=devops-project_vikunja-net"
       - "traefik.http.routers.vikunja.entrypoints=web"
       - "traefik.http.routers.vikunja.rule=Host(`taken.tail6f743b.ts.net`)"
       - "traefik.http.routers.vikunja.middlewares=https-proto,authelia"
@@ -140,6 +155,10 @@ services:
 
 networks:
   default:
+  website-net:
+  authelia-net:
+  vikunja-net:
+  tailscale-net:
   vikunja-intern:
     internal: true
 
