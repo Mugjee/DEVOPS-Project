@@ -30,6 +30,23 @@
         </li>
     </ul>
 
+    <h2>Backups</h2>
+
+    <p>
+        Elke dag om 21:00 maakt een aparte backup-container
+        (docker-volume-backup) automatisch een backup.
+    </p>
+
+    <ul>
+        <li><strong>Wat:</strong> een dump van de Vikunja-database (pg_dump),
+            de bijlagen van Vikunja, de Authelia-configuratie en de .env.</li>
+        <li><strong>Opruimen:</strong> backups ouder dan 7 dagen worden
+            automatisch verwijderd.</li>
+        <li><strong>Getest:</strong> een backup gedownload van Backblaze,
+            ontsleuteld en de database teruggezet in een aparte testdatabase.
+            Mijn taken stonden er volledig in.</li>
+    </ul>
+
     <h2>Gedaan</h2>
 
     <ul>
@@ -38,6 +55,7 @@
         <li>HTTPS via Tailscale Funnel</li>
         <li>Authenticatie met Authelia</li>
         <li>Vikunja met PostgreSQL-database</li>
+        <li>Dagelijkse versleutelde backups (lokaal + Backblaze B2)</li>
     </ul>
 
     <h2>Gepland</h2>
@@ -45,7 +63,6 @@
     <ul>
         <li>Eigen applicatie</li>
         <li>Statuspagina</li>
-        <li>Backup oplossing</li>
         <li>Automatische deployment</li>
     </ul>
 

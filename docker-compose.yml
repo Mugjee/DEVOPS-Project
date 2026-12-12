@@ -114,7 +114,7 @@ services:
     image: offen/docker-volume-backup:v2.51.0
     environment:
       TZ: Europe/Brussels
-      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_CRON_EXPRESSION: "0 21 * * *"
       BACKUP_PRUNING_PREFIX: "backup-"
       BACKUP_RETENTION_DAYS: "7"
       GPG_PASSPHRASE: ${BACKUP_GPG_PASSPHRASE}
