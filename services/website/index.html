@@ -24,6 +24,11 @@
 
     <ul>
         <li>
+            <a href="https://kladblok.tail6f743b.ts.net">Kladblok (eigen app)</a>:
+            een online kladblok dat ik zelf geschreven heb in Python (Flask) en JavaScript.
+            Wat ik typ, wordt automatisch bewaard in een SQLite-database.
+        </li>
+        <li>
             <a href="https://taken.tail6f743b.ts.net">Vikunja (taken)</a>:
             takenlijst om mijn deadlines en studieplanning bij te houden.
             Gebruikt een eigen PostgreSQL-database.
@@ -43,8 +48,9 @@
     </p>
 
     <ul>
-        <li><strong>Wat:</strong> een dump van de Vikunja-database (pg_dump),
-            de bijlagen van Vikunja, de Authelia-configuratie en de .env.</li>
+            <li><strong>Wat:</strong> een dump van de Vikunja-database (pg_dump),
+            de bijlagen van Vikunja, de database van het kladblok,
+            de gegevens van Uptime Kuma, de Authelia-configuratie en de .env.</li>
         <li><strong>Opruimen:</strong> backups ouder dan 7 dagen worden
             automatisch verwijderd.</li>
         <li><strong>Getest:</strong> een backup gedownload van Backblaze,
@@ -64,12 +70,12 @@
         <li>Vaste image-versies, Traefik-dashboard achter login, enkel poort 80 lokaal</li>
         <li>Elke dienst in een eigen netwerk</li>
         <li>Statuspagina met Uptime Kuma</li>
+        <li>Eigen applicatie: Kladblok (Python + JavaScript)</li>
     </ul>
 
     <h2>Gepland</h2>
 
     <ul>
-        <li>Eigen applicatie</li>
         <li>Automatische deployment</li>
     </ul>
 
