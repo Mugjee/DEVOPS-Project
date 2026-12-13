@@ -28,7 +28,7 @@ services:
   website:
     image: httpd:2.4.71
     volumes:
-      - ./website:/usr/local/apache2/htdocs
+      - ./services/website:/usr/local/apache2/htdocs
     networks:
       - website-net
     labels:
@@ -44,7 +44,7 @@ services:
     image: authelia/authelia:4.39.28
     env_file: .env
     volumes:
-      - ./Authelia:/config
+      - ./services/authelia:/config
     networks:
       - authelia-net
     labels:
@@ -71,7 +71,7 @@ services:
       TS_USERSPACE: "true"
     volumes:
       - ts-taken-state:/var/lib/tailscale
-      - ./tailscale/serve.json:/config/serve.json:ro
+      - ./services/tailscale/serve.json:/config/serve.json:ro
     networks:
       - tailscale-net
     restart: unless-stopped
@@ -87,7 +87,7 @@ services:
       TS_USERSPACE: "true"
     volumes:
       - ts-status-state:/var/lib/tailscale
-      - ./tailscale/serve.json:/config/serve.json:ro
+      - ./services/tailscale/serve.json:/config/serve.json:ro
     networks:
       - tailscale-net
     restart: unless-stopped
@@ -179,7 +179,7 @@ services:
     volumes:
       - vikunja-dump:/backup/vikunja-dump:ro
       - vikunja-files:/backup/vikunja-files:ro
-      - ./Authelia:/backup/authelia:ro
+      - ./services/authelia:/backup/authelia:ro
       - ./.env:/backup/env/.env:ro
       - ${LOCAL_BACKUP_DIR}:/archive
       - /var/run/docker.sock:/var/run/docker.sock:ro
