@@ -29,6 +29,10 @@ access_control:
       resources:
         - '^/health$'
       policy: bypass
+    - domain: 'drawio.tail6f743b.ts.net'
+      resources:
+        - '^/js/PreConfig\.js$'
+      policy: bypass
 
 session:
   cookies:
@@ -45,7 +49,11 @@ session:
     - name: authelia_session
       domain: kladblok.tail6f743b.ts.net
       authelia_url: 'https://kladblok.tail6f743b.ts.net/auth'
-      
+    - name: authelia_session
+      domain: drawio.tail6f743b.ts.net
+      authelia_url: 'https://drawio.tail6f743b.ts.net/auth'
+
+
 storage:
   local:
     path: /config/db.sqlite3
