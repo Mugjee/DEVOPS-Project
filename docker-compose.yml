@@ -16,6 +16,7 @@ services:
       - authelia-net
       - vikunja-net
       - tailscale-net
+      - status-net
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.dashboard.entrypoints=web"
@@ -49,9 +50,9 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=devops-project_authelia-net"
-      - "traefik.http.routers.authelia.entrypoints=web"
-      - "traefik.http.routers.authelia.rule=(Host(`laptop.tail6f743b.ts.net`) || Host(`taken.tail6f743b.ts.net`)) && PathPrefix(`/auth`)"
       - "traefik.http.routers.authelia.middlewares=https-proto"
+      - "traefik.http.routers.authelia.entrypoints=web"
+      - "traefik.http.routers.authelia.rule=(Host(`laptop.tail6f743b.ts.net`) || Host(`taken.tail6f743b.ts.net`) || Host(`status.tail6f743b.ts.net`)) && PathPrefix(`/auth`)"
       - "traefik.http.services.authelia.loadbalancer.server.port=9091"
       - "traefik.http.middlewares.https-proto.headers.customrequestheaders.X-Forwarded-Proto=https"
       - "traefik.http.middlewares.authelia.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth"
@@ -73,6 +74,37 @@ services:
       - ./tailscale/serve.json:/config/serve.json:ro
     networks:
       - tailscale-net
+    restart: unless-stopped
+  
+  ts-status:
+    image: tailscale/tailscale:v1.106.4
+    hostname: status
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY_STATUS}
+      TS_HOSTNAME: status
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_USERSPACE: "true"
+    volumes:
+      - ts-status-state:/var/lib/tailscale
+      - ./tailscale/serve.json:/config/serve.json:ro
+    networks:
+      - tailscale-net
+    restart: unless-stopped
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13
+    volumes:
+      - uptime-kuma-data:/app/data
+    networks:
+      - status-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=devops-project_status-net"
+      - "traefik.http.routers.status.entrypoints=web"
+      - "traefik.http.routers.status.rule=Host(`status.tail6f743b.ts.net`)"
+      - "traefik.http.routers.status.middlewares=https-proto,authelia"
+      - "traefik.http.services.status.loadbalancer.server.port=3001"
     restart: unless-stopped
 
   vikunja-init:
@@ -152,18 +184,21 @@ services:
       - ${LOCAL_BACKUP_DIR}:/archive
       - /var/run/docker.sock:/var/run/docker.sock:ro
     restart: unless-stopped
-
+  
 networks:
   default:
   website-net:
   authelia-net:
   vikunja-net:
   tailscale-net:
+  status-net:
   vikunja-intern:
     internal: true
 
 volumes:
   ts-taken-state:
+  ts-status-state:
   vikunja-files:
   vikunja-db:
   vikunja-dump:
+  uptime-kuma-data:

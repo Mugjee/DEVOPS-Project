@@ -16,6 +16,15 @@ authentication_backend:
 
 access_control:
   default_policy: one_factor
+  rules:
+    - domain: 'laptop.tail6f743b.ts.net'
+      resources:
+        - '^/health\.txt$'
+      policy: bypass
+    - domain: 'taken.tail6f743b.ts.net'
+      resources:
+        - '^/api/v1/info$'
+      policy: bypass
 
 session:
   cookies:
@@ -26,6 +35,9 @@ session:
     - name: authelia_session
       domain: taken.tail6f743b.ts.net
       authelia_url: 'https://taken.tail6f743b.ts.net/auth'
+    - name: authelia_session
+      domain: status.tail6f743b.ts.net
+      authelia_url: 'https://status.tail6f743b.ts.net/auth'
       
 storage:
   local:
