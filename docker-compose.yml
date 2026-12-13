@@ -17,6 +17,7 @@ services:
       - vikunja-net
       - tailscale-net
       - status-net
+      - kladblok-net
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.dashboard.entrypoints=web"
@@ -52,7 +53,7 @@ services:
       - "traefik.docker.network=devops-project_authelia-net"
       - "traefik.http.routers.authelia.middlewares=https-proto"
       - "traefik.http.routers.authelia.entrypoints=web"
-      - "traefik.http.routers.authelia.rule=(Host(`laptop.tail6f743b.ts.net`) || Host(`taken.tail6f743b.ts.net`) || Host(`status.tail6f743b.ts.net`)) && PathPrefix(`/auth`)"
+      - "traefik.http.routers.authelia.rule=(Host(`laptop.tail6f743b.ts.net`) || Host(`taken.tail6f743b.ts.net`) || Host(`status.tail6f743b.ts.net`) || Host(`kladblok.tail6f743b.ts.net`)) && PathPrefix(`/auth`)"
       - "traefik.http.services.authelia.loadbalancer.server.port=9091"
       - "traefik.http.middlewares.https-proto.headers.customrequestheaders.X-Forwarded-Proto=https"
       - "traefik.http.middlewares.authelia.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth"
@@ -105,6 +106,40 @@ services:
       - "traefik.http.routers.status.rule=Host(`status.tail6f743b.ts.net`)"
       - "traefik.http.routers.status.middlewares=https-proto,authelia"
       - "traefik.http.services.status.loadbalancer.server.port=3001"
+      - "docker-volume-backup.stop-during-backup=true"
+    restart: unless-stopped
+
+  ts-kladblok:
+    image: tailscale/tailscale:v1.106.4
+    hostname: kladblok
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY_KLADBLOK}
+      TS_HOSTNAME: kladblok
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_USERSPACE: "true"
+    volumes:
+      - ts-kladblok-state:/var/lib/tailscale
+      - ./services/tailscale/serve.json:/config/serve.json:ro
+    networks:
+      - tailscale-net
+    restart: unless-stopped
+
+  kladblok:
+    build: ./services/kladblok
+    image: kladblok:1.0
+    volumes:
+      - kladblok-data:/data
+    networks:
+      - kladblok-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=devops-project_kladblok-net"
+      - "traefik.http.routers.kladblok.entrypoints=web"
+      - "traefik.http.routers.kladblok.rule=Host(`kladblok.tail6f743b.ts.net`)"
+      - "traefik.http.routers.kladblok.middlewares=https-proto,authelia"
+      - "traefik.http.services.kladblok.loadbalancer.server.port=8000"
+      - "docker-volume-backup.stop-during-backup=true"
     restart: unless-stopped
 
   vikunja-init:
@@ -179,6 +214,8 @@ services:
     volumes:
       - vikunja-dump:/backup/vikunja-dump:ro
       - vikunja-files:/backup/vikunja-files:ro
+      - kladblok-data:/backup/kladblok:ro
+      - uptime-kuma-data:/backup/uptime-kuma:ro
       - ./services/authelia:/backup/authelia:ro
       - ./.env:/backup/env/.env:ro
       - ${LOCAL_BACKUP_DIR}:/archive
@@ -192,6 +229,7 @@ networks:
   vikunja-net:
   tailscale-net:
   status-net:
+  kladblok-net:
   vikunja-intern:
     internal: true
 
@@ -202,3 +240,5 @@ volumes:
   vikunja-db:
   vikunja-dump:
   uptime-kuma-data:
+  ts-kladblok-state:
+  kladblok-data:

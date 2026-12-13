@@ -25,6 +25,10 @@ access_control:
       resources:
         - '^/api/v1/info$'
       policy: bypass
+    - domain: 'kladblok.tail6f743b.ts.net'
+      resources:
+        - '^/health$'
+      policy: bypass
 
 session:
   cookies:
@@ -38,6 +42,9 @@ session:
     - name: authelia_session
       domain: status.tail6f743b.ts.net
       authelia_url: 'https://status.tail6f743b.ts.net/auth'
+    - name: authelia_session
+      domain: kladblok.tail6f743b.ts.net
+      authelia_url: 'https://kladblok.tail6f743b.ts.net/auth'
       
 storage:
   local:
