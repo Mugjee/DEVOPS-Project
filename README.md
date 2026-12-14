@@ -65,6 +65,16 @@ LOCAL_BACKUP_DIR is een map buiten je repository. Daar komen de lokale back-ups.
 
 zorg ervoor dat je .env in je .gitignore zit zodat je wachtwoorden nooit op github komen.
 
+Verander ook in docker-compose.yml jou backblaze-bucket
+
+```yaml
+      AWS_ENDPOINT: s3.eu-central-003.backblazeb2.com
+      AWS_S3_BUCKET_NAME: devops-project-backups
+```
+
+- AWS_S3_BUCKET_NAME: de naam van jouw bucket. Die zie je op https://secure.backblaze.com/b2_buckets.htm bovenaan bij je bucket.
+- AWS_ENDPOINT: staat op dezelfde pagina bij je bucket onder "Endpoint". Neem het over zonder https://.
+
 ## 4. Authelia gebruiker maken
 maak een hash van het wachtwoord dat je wilt met:
 
