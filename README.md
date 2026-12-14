@@ -1,4 +1,14 @@
 # DEVOPS-Project
+
+## Live versie:
+
+
+- Infopagina: https://laptop.tail6f743b.ts.net
+- Vikunja: https://taken.tail6f743b.ts.net
+- Uptime Kuma: https://status.tail6f743b.ts.net/status/devops
+- Kladblok: https://kladblok.tail6f743b.ts.net
+- draw.io: https://drawio.tail6f743b.ts.net
+
 ## Diensten
 De diensten met een website zijn:
 
@@ -99,7 +109,10 @@ tailscale funnel status
 De eerste keer dat je naar de apps gaat via hun link moet je dit doen:
 
 - Uptime Kuma: maak een beheerder aan, voeg je monitors toe en maak een statuspagina met de naam devops.
-- Vikunja: maak een account aan.
+- Vikunja: Maak een account aan via powershell zorg dat je in de project map bent als je dat uitvoert.
+```bash
+docker compose exec vikunja /app/vikunja/vikunja user create -u naam -e naam@example.com
+```
 
 daarna kan je gewoon inloggen en ze gebruiken.
 
