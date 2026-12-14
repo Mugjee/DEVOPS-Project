@@ -3,3 +3,4 @@ db.sqlite3
 notification.txt
 *.log
 users_database.yml
+.laatste-deploy
