@@ -14,10 +14,9 @@
     <h2>Over dit project</h2>
 
     <p>
-        Dit is mijn self-hosted omgeving voor het DevOPS-project:
-        alles draait in Docker containers op mijn eigen laptop die wordt gebruikt als server. 
+        Dit is mijn self-hosted omgeving voor het DevOps-project:
+        alles draait in Docker-containers op mijn eigen laptop die wordt gebruikt als server.
         En elke service is publiek bereikbaar via een Tailscale Funnel.
-
     </p>
 
     <h2>Schema</h2>
@@ -30,13 +29,13 @@
         <img src="schema.png" alt="Schema van mijn diensten en netwerken" class="schema">
     </a>
 
-        <p>Zo werkt het:</p>
+    <p>Zo werkt het:</p>
 
     <ol>
-        <li><strong>Internet:</strong> iemand opent een van de links bijvoorbeeld kladblok.tail6f743b.ts.net.</li>
-        <li><strong>Tailscale Funnel:</strong> het verzoek komt binnen via Tailscale die zorgt voor HTTPS.
-            Er worden 2 soorten funnels gebruikt. Een voor de homepagina (de Tailscale-app op mijn laptop)
-            en een per dienst voor de andere diensten (elke dienst heeft zijn eigen Tailscale-container)
+        <li><strong>Internet:</strong> iemand opent een van de links, bijvoorbeeld kladblok.tail6f743b.ts.net.</li>
+        <li><strong>Tailscale Funnel:</strong> het verzoek komt binnen via Tailscale, dat zorgt voor HTTPS.
+            Er worden 2 soorten funnels gebruikt. Eén voor de homepagina (de Tailscale-app op mijn laptop)
+            en één per dienst voor de andere diensten (elke dienst heeft zijn eigen Tailscale-container).
         </li>
         <li><strong>Traefik:</strong> kijkt naar het adres en weet zo naar welke dienst het moet.</li>
         <li><strong>Authelia:</strong> Traefik vraagt eerst aan Authelia "is deze persoon ingelogd?".
@@ -59,11 +58,12 @@
         </li>
         <li>
             <a href="https://kladblok.tail6f743b.ts.net">Kladblok (eigen app)</a>:
-            een online kladblok waar je notities op kan schrijven. Alles 
-            dat je typt, wordt bewaard in een SQLite-database.
+            een online kladblok waar je notities op kan schrijven. Alles
+            wat je typt, wordt bewaard in een SQLite-database.
         </li>
         <li>
-            <a href="https://taken.tail6f743b.ts.net">Vikunja (taken)</a>:een dienst waar je taken en deadlines op kunt zetten zodat je ze niet vergeet.
+            <a href="https://taken.tail6f743b.ts.net">Vikunja (taken)</a>:
+            een dienst waar je taken en deadlines op kunt zetten, zodat je ze niet vergeet.
             Gebruikt een eigen PostgreSQL-database.
         </li>
         <li>
@@ -78,16 +78,17 @@
     <ul>
         <li><strong>Tailscale Funnel:</strong> ik hoef geen poort open te zetten op mijn router
             en mijn thuis-IP blijft verborgen. Ik krijg automatisch HTTPS-certificaten.</li>
-        <li><strong>Traefik:</strong> leest de labels in docker-compose.yml en maakt zelf de routes.
-            </li>
-        <li><strong>Authelia:</strong> beschermt alle diensten met een account.
-            Ook apps die zelf geen login zouden hebben zoals draw.io en mijn kladblok.
+        <li><strong>Traefik:</strong> leest de labels in docker-compose.yml en maakt zelf de routes.</li>
+        <li><strong>Authelia:</strong> beschermt alle diensten met één account,
+            ook apps die zelf geen login zouden hebben, zoals draw.io en mijn kladblok.
+            En door SSO (single sign-on) moet je maar één keer inloggen. Zonder SSO moet je voor
+            elke link apart inloggen.
         </li>
         <li><strong>Eigen netwerk per dienst:</strong> diensten kunnen elkaar niet bereiken.
-            Alleen Traefik zit in alle netwerken. Als er iemand zo in 1 netwerk zou geraken
-            zit die persoon niet ineens in alles</li>
-        <li><strong>PostgreSQL en SQLite:</strong> Vikunja gebruikt PostgreSQL, een 
-            databaseserver. Mijn kladblok is klein en enkel ik gebruik het dus daar is 
+            Alleen Traefik zit in alle netwerken. Als er iemand zo in 1 netwerk zou geraken,
+            zit die persoon niet ineens in alles.</li>
+        <li><strong>PostgreSQL en SQLite:</strong> Vikunja gebruikt PostgreSQL, een
+            databaseserver. Mijn kladblok is klein en enkel ik gebruik het, dus daar is
             SQLite genoeg.</li>
     </ul>
 
@@ -115,10 +116,10 @@
             Mijn taken stonden er volledig in.</li>
     </ul>
 
-        <h2>Automatische deployment (CI/CD)</h2>
+    <h2>Automatische deployment (CI/CD)</h2>
 
     <p>
-        Nadat ik git push doe controleert GitHub zelf mijn code.
+        Nadat ik git push doe, controleert GitHub zelf mijn code.
         Het kijkt naar:
     </p>
 
@@ -130,14 +131,12 @@
     <ul>
         <li><strong>CI (continuous integration):</strong> bij elke push controleert GitHub
             of mijn docker-compose.yml klopt en of mijn kladblok-app goed werkt.
-            Als het niet lukt dan krijg ik een e-mail.</li>
-        <li><strong>CD (cintinuous deployement):</strong> Windows  voert elke 5 minuten
+            Als het niet lukt, dan krijg ik een e-mail.</li>
+        <li><strong>CD (continuous deployment):</strong> Windows voert elke 5 minuten
             het script deploy.ps1 uit. Dat kijkt of er nieuwe commits op GitHub staan.
             Zo ja: git pull en docker compose up -d --build.</li>
         <li><strong>Log:</strong> alles wat het script doet, komt in deploy.log.</li>
     </ul>
-
-    
 
 </body>
 </html>
