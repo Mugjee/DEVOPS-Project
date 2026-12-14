@@ -102,3 +102,22 @@ De eerste keer dat je naar de apps gaat via hun link moet je dit doen:
 - Vikunja: maak een account aan.
 
 daarna kan je gewoon inloggen en ze gebruiken.
+
+## 8. AUTOMATISCHE DEPLOYMENT
+
+Elke push wordt gechecked door github 
+
+om daarvoor te zorgen ga je naar powershell
+en maak je daar een taak die elke 5 minuten scripts/deploy.ps1 uitvoert
+
+```powershell
+schtasks /Create /TN "DevOps deploy" /SC MINUTE /MO 5 /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\pad\naar\DEVOPS-Project\scripts\deploy.ps1"
+```
+Om te kijken wat er gebeurd is doe je:
+
+```powershell
+Get-Content deploy.log -Tail 5
+```
+
+
+

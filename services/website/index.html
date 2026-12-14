@@ -115,6 +115,28 @@
             Mijn taken stonden er volledig in.</li>
     </ul>
 
+        <h2>Automatische deployment (CI/CD)</h2>
+
+    <p>
+        Nadat ik git push doe controleert GitHub zelf mijn code.
+        Het kijkt naar:
+    </p>
+
+    <ul>
+        <li>Is mijn docker-compose.yml geldig?</li>
+        <li>Bouwt en start mijn kladblok?</li>
+    </ul>
+
+    <ul>
+        <li><strong>CI (continuous integration):</strong> bij elke push controleert GitHub
+            of mijn docker-compose.yml klopt en of mijn kladblok-app goed werkt.
+            Als het niet lukt dan krijg ik een e-mail.</li>
+        <li><strong>CD (cintinuous deployement):</strong> Windows  voert elke 5 minuten
+            het script deploy.ps1 uit. Dat kijkt of er nieuwe commits op GitHub staan.
+            Zo ja: git pull en docker compose up -d --build.</li>
+        <li><strong>Log:</strong> alles wat het script doet, komt in deploy.log.</li>
+    </ul>
+
     
 
 </body>
