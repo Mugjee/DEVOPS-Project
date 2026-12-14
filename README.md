@@ -15,7 +15,9 @@ Er draaien ook nog andere diensten op de achtergrond: Traefik, Authelia, Tailsca
 - Git
 - Tailscale, geïnstalleerd op je computer, en een Tailscale-account
 - Een Backblaze B2-account met een bucket
+
 ## 1. VOORBEREIDING
+
 Eerst haal je de repo naar je eigen computer:
 
 ```bash
