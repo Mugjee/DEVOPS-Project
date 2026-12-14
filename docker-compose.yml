@@ -272,5 +272,5 @@ volumes:
   vikunja-dump:
   uptime-kuma-data:
   ts-kladblok-state:
-  kladblok-data:
+  kakblok-data:
   ts-drawio-state:
