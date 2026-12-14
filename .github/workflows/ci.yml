@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Voorbeeld-.env gebruiken
+        run: cp .env.example .env
+
+      - name: docker-compose.yml controleren
+        run: docker compose config --quiet
+        env:
+          LOCAL_BACKUP_DIR: /tmp/backups
+
+      - name: Kladblok bouwen
+        run: docker build -t kladblok:test services/kladblok
+
+      - name: Kladblok testen
+        run: |
+          docker run -d --name kladblok -p 8000:8000 kladblok:test
+          sleep 5
+          curl --fail http://localhost:8000/health
