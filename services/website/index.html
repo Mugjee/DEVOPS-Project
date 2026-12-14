@@ -14,39 +14,56 @@
     <h2>Over dit project</h2>
 
     <p>
-        Dit is mijn self-hosted omgeving voor het vak DevOps.
-        Alles draait in Docker-containers op mijn eigen laptop
-        en is publiek bereikbaar via Tailscale Funnel.
-        Het project groeit stap voor stap verder.
+        Dit is mijn self-hosted omgeving voor het DevOPS-project:
+        alles draait in Docker containers op mijn eigen laptop die wordt gebruikt als server. 
+        En elke service is publiek bereikbaar via een Tailscale Funnel.
+
     </p>
-    
+
     <h2>Schema</h2>
 
     <p>
-        Zo hangt mijn setup in elkaar: hoe het verkeer binnenkomt,
-        welke dienst in welk netwerk zit en waar de backups naartoe gaan.
-        Klik op het schema om het groot te bekijken.
+        Zo hangt mijn setup in elkaar:
     </p>
 
     <a href="schema.png">
         <img src="schema.png" alt="Schema van mijn diensten en netwerken" class="schema">
     </a>
+
+        <p>Zo werkt het:</p>
+
+    <ol>
+        <li><strong>Internet:</strong> iemand opent een van de links bijvoorbeeld kladblok.tail6f743b.ts.net.</li>
+        <li><strong>Tailscale Funnel:</strong> het verzoek komt binnen via Tailscale die zorgt voor HTTPS.
+            Er worden 2 soorten funnels gebruikt. Een voor de homepagina (de Tailscale-app op mijn laptop)
+            en een per dienst voor de andere diensten (elke dienst heeft zijn eigen Tailscale-container)
+        </li>
+        <li><strong>Traefik:</strong> kijkt naar het adres en weet zo naar welke dienst het moet.</li>
+        <li><strong>Authelia:</strong> Traefik vraagt eerst aan Authelia "is deze persoon ingelogd?".
+            Zo niet, dan krijg je het loginscherm.</li>
+        <li><strong>De dienst:</strong> pas daarna stuurt Traefik je door naar de dienst.
+            Elke dienst zit in zijn eigen netwerk. De Vikunja-database zit in een apart intern netwerk
+            dat alleen Vikunja kan bereiken.</li>
+        <li><strong>Backup:</strong> elke dag om 21:00 worden de gegevens
+            versleuteld gekopieerd naar een lokale map en naar Backblaze.</li>
+    </ol>
+
+
     <h2>Diensten</h2>
 
     <ul>
         <li>
             <a href="https://drawio.tail6f743b.ts.net">draw.io (schema's)</a>:
-            schema's en ERD's tekenen, voor het vak databases en voor het schema van deze setup.
-            Werkt in de browser op elk toestel, zonder installatie.
+            schema's en ERD's tekenen, voor het vak databases
+            en voor het schema van deze setup.
         </li>
         <li>
             <a href="https://kladblok.tail6f743b.ts.net">Kladblok (eigen app)</a>:
-            een online kladblok dat ik zelf geschreven heb in Python (Flask) en JavaScript.
-            Wat ik typ, wordt automatisch bewaard in een SQLite-database.
+            een online kladblok waar je notities op kan schrijven. Alles 
+            dat je typy, wordt bewaard in een SQLite-database.
         </li>
         <li>
-            <a href="https://taken.tail6f743b.ts.net">Vikunja (taken)</a>:
-            takenlijst om mijn deadlines en studieplanning bij te houden.
+            <a href="https://taken.tail6f743b.ts.net">Vikunja (taken)</a>:een dienst waar je taken en deadlines op kunt zetten zodat je ze niet vergeet.
             Gebruikt een eigen PostgreSQL-database.
         </li>
         <li>
@@ -56,15 +73,39 @@
         </li>
     </ul>
 
+    <h2>Waarom deze keuzes</h2>
+
+    <ul>
+        <li><strong>Tailscale Funnel:</strong> ik hoef geen poort open te zetten op mijn router
+            en mijn thuis-IP blijft verborgen. Ik krijg automatisch HTTPS-certificaten.</li>
+        <li><strong>Traefik:</strong> leest de labels in docker-compose.yml en maakt zelf de routes.
+            </li>
+        <li><strong>Authelia:</strong> beschermt alle diensten met een account.
+            Ook apps die zelf geen login zouden hebben zoals draw.io en mijn kladblok.
+        </li>
+        <li><strong>Eigen netwerk per dienst:</strong> diensten kunnen elkaar niet bereiken.
+            Alleen Traefik zit in alle netwerken. Als er iemand zo in 1 netwerk zou geraken
+            zit die persoon niet ineens in alles</li>
+        <li><strong>PostgreSQL en SQLite:</strong> Vikunja gebruikt PostgreSQL, een 
+            databaseserver. Mijn kladblok is klein en enkel ik gebruik het dus daar is 
+            SQLite genoeg.</li>
+    </ul>
+
     <h2>Backups</h2>
 
     <p>
-        Elke dag om 21:00 maakt een aparte backup-container
-        (docker-volume-backup) automatisch een backup.
+        Elke dag om 21:00 wordt er automatisch een backup gemaakt door een container.
+        Deze backup bevat al mijn gegevens en wordt versleuteld.
+        De backup wordt op 2 verschillende plaatsen bewaard:
+        in een map op mijn computer en online bij Backblaze.
     </p>
 
     <ul>
-            <li><strong>Wat:</strong> een dump van de Vikunja-database (pg_dump),
+        <li><strong>Waar:</strong> lokaal in een map op mijn laptop
+            en extern bij Backblaze B2.</li>
+        <li><strong>Versleuteld:</strong> met GPG. Zonder het wachtwoord kan niemand
+            de backup openen, ook Backblaze niet.</li>
+        <li><strong>Wat:</strong> een dump van de Vikunja-database (pg_dump),
             de bijlagen van Vikunja, de database van het kladblok,
             de gegevens van Uptime Kuma, de Authelia-configuratie en de .env.</li>
         <li><strong>Opruimen:</strong> backups ouder dan 7 dagen worden
@@ -73,28 +114,8 @@
             ontsleuteld en de database teruggezet in een aparte testdatabase.
             Mijn taken stonden er volledig in.</li>
     </ul>
+
     
-    <h2>Gedaan</h2>
-
-    <ul>
-        <li>Homepage (Apache)</li>
-        <li>Traefik Reverse Proxy</li>
-        <li>HTTPS via Tailscale Funnel</li>
-        <li>Authenticatie met Authelia</li>
-        <li>Vikunja met PostgreSQL-database</li>
-        <li>Dagelijkse versleutelde backups (lokaal + Backblaze B2)</li>
-        <li>Vaste image-versies, Traefik-dashboard achter login, enkel poort 80 lokaal</li>
-        <li>Elke dienst in een eigen netwerk</li>
-        <li>Statuspagina met Uptime Kuma</li>
-        <li>Eigen applicatie: Kladblok (Python + JavaScript)</li>
-        <li>draw.io als 5de publieke dienst</li>
-    </ul>
-
-    <h2>Gepland</h2>
-
-    <ul>
-        <li>Automatische deployment</li>
-    </ul>
 
 </body>
 </html>
